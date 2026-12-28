@@ -5,6 +5,14 @@ int evaluate_humidity(float humidity);
 int evaluate_voltage(float voltage);
 void display_report(int temperature_report, int humidity_report, int voltage_report, float temperature, float humidity, float voltage);
 
+
+enum SensorStatus {
+    LOW,
+    NORMAL,
+    HIGH
+};
+
+
 int main(){
     float temperature;
     float humidity;
@@ -42,7 +50,8 @@ int main(){
                 display_report(temperature_report, humidity_report, voltage_report, temperature, humidity, voltage);
                 break;
             case 2: 
-                printf("Exiting the program\n");
+                printf("\n\nExiting the program\n\n\n");
+                printf("===================================================================================\n\n");
                 option = 0;
                 break;
             default:
@@ -57,35 +66,41 @@ int main(){
 
 int evaluate_temperature(float temperature) {
     if (temperature >= 20 && temperature <= 40) {
-        return 1; //normal
+        return NORMAL; //normal
+    } else if (temperature < 20) {
+        return LOW; //low
     } else {
-        return 0; //warning
+        return HIGH; //high
     }
 }
 
 int evaluate_humidity(float humidity) {
     if (humidity >= 30 && humidity <= 70) {
-        return 1; //normal
+        return NORMAL; //normal
+    } else if (humidity < 30) {
+        return LOW; //low
     } else {
-        return 0; //warning
+        return HIGH; //high
     }
 }
 
 int evaluate_voltage(float voltage) {
     if (voltage >= 3.0 && voltage <= 4.2) {
-        return 1; //normal
+        return NORMAL; //normal
+    } else if (voltage < 3.0) {
+        return LOW; //low
     } else {
-        return 0; //warning
+        return HIGH; //high
     }
 }
 
 void display_report(int temperature_report, int humidity_report, int voltage_report, float temperature, float humidity, float voltage) {
     printf("\n\n------------------DEVICE REPORT-------------------\n\n");
-    printf("Temperature: %.1f C - %s\n", temperature, (temperature_report) ? "[Normal]" : "[Warning]");
-    printf("Humidity: %.1f %% - %s\n", humidity, (humidity_report) ? "[Normal]" : "[Warning]");
-    printf("Voltage: %.1f V - %s\n", voltage, (voltage_report) ? "[Normal]" : "[Warning]");
+    printf("Temperature: %.1f C - %s\n", temperature, (temperature_report == NORMAL) ? "[Normal]" : (temperature_report == LOW) ? "[LOW]" : "[HIGH]");
+    printf("Humidity: %.1f %% - %s\n", humidity, (humidity_report == NORMAL) ? "[Normal]" : (humidity_report == LOW) ? "[LOW]" : "[HIGH]");
+    printf("Voltage: %.1f V - %s\n", voltage, (voltage_report == NORMAL) ? "[Normal]" : (voltage_report == LOW) ? "[LOW]" : "[HIGH]");
 
-    if (temperature_report && humidity_report && voltage_report) {
+    if (temperature_report == NORMAL && humidity_report == NORMAL && voltage_report == NORMAL) {
         printf("\nSYSTEM STATUS: All systems normal\n\n");
     } else {
         printf("\nSYSTEM STATUS: WARNING\n\n");
